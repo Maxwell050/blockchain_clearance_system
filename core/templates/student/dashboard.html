@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard - University Clearance System{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4 mb-5">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="mb-2">Welcome, {{ student.user.get_full_name }}</h1>
+            <p class="text-muted">
+                <i class="fas fa-id-card"></i> Student ID: {{ student.student_id }} | 
+                <i class="fas fa-book"></i> {{ student.get_program_display }}
+            </p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{% url 'start_clearance' %}" class="btn btn-success" role="button">
+                <i class="fas fa-play-circle"></i> Start Clearance
+            </a>
+        </div>
+    </div>
+
+    <!-- Progress Section -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header" style="background-color: #003d82; color: white;">
+                    <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Clearance Progress</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h3 class="mb-0">{{ progress }}%</h3>
+                        <span class="badge bg-success">In Progress</span>
+                    </div>
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ progress }}%" aria-valuenow="{{ progress }}" aria-valuemin="0" aria-valuemax="100">
+                            {{ progress }}%
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Cards -->
+        <div class="col-md-4">
+            <div class="row g-2">
+                <div class="col-12">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-success mb-1">{{ approved_count }}</h3>
+                            <small class="text-muted">Approved</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-warning mb-1">{{ pending_count }}</h3>
+                            <small class="text-muted">Pending</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-danger mb-1">{{ rejected_count }}</h3>
+                            <small class="text-muted">Rejected</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Department Clearance Status -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header" style="background-color: #003d82; color: white;">
+                    <h5 class="mb-0"><i class="fas fa-tasks"></i> Department Clearance Status</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                    <th>Requested Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for clearance in clearances %}
+                                <tr>
+                                    <td>
+                                        <i class="fas fa-{{ clearance.department.department_code|lower }}"></i>
+                                        {{ clearance.department.department_name }}
+                                    </td>
+                                    <td>
+                                        {% if clearance.status == 'APPROVED' %}
+                                            <span class="badge bg-success"><i class="fas fa-check-circle"></i> Approved</span>
+                                        {% elif clearance.status == 'PENDING' %}
+                                            <span class="badge bg-warning"><i class="fas fa-hourglass-half"></i> Pending</span>
+                                        {% else %}
+                                            <span class="badge bg-danger"><i class="fas fa-times-circle"></i> Rejected</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ clearance.requested_at|date:"d M Y" }}</td>
+                                    <td>
+                                        <a href="#" class="btn btn-sm btn-info" data-bs-toggle="tooltip" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-3">
+                                        <i class="fas fa-inbox"></i> No clearance requests yet.
+                                        <a href="{% url 'start_clearance' %}" class="ms-2">Start now</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Notifications -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header" style="background-color: #003d82; color: white;">
+                    <h5 class="mb-0"><i class="fas fa-bell"></i> Recent Notifications</h5>
+                </div>
+                <div class="card-body">
+                    {% for notif in notifications %}
+                    <div class="alert alert-info mb-2" role="alert">
+                        <strong>{{ notif.title }}</strong>
+                        <p class="mb-0">{{ notif.message }}</p>
+                        <small class="text-muted">{{ notif.created_at|timesince }} ago</small>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted text-center py-3"><i class="fas fa-inbox"></i> No notifications</p>
+                    {% endfor %}
+                    <a href="{% url 'view_notifications' %}" class="btn btn-sm btn-primary">View All</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header" style="background-color: #003d82; color: white;">
+                    <h5 class="mb-0"><i class="fas fa-certificate"></i> Clearance Certificate</h5>
+                </div>
+                <div class="card-body text-center">
+                    <p class="text-muted">Once all departments approve, your clearance certificate will be generated.</p>
+                    {% if approved_count == total_departments %}
+                        <button class="btn btn-success" onclick="generateCertificate()">
+                            <i class="fas fa-download"></i> Download Certificate
+                        </button>
+                    {% else %}
+                        <p class="text-warning small">
+                            <i class="fas fa-lock"></i> 
+                            Awaiting {{ total_departments|add:"-approved_count" }} more approvals
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Initialize tooltips
+var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+  return new bootstrap.Tooltip(tooltipTriggerEl)
+})
+
+function generateCertificate() {
+    window.location.href = "{% url 'download_certificate' %}";
+}
+</script>
+{% endblock %}

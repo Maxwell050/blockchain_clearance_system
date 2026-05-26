@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}Transaction Detail - University Clearance System{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4 mb-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1><i class="fas fa-cube"></i> Transaction Detail</h1>
+            <p class="text-muted">Blockchain record for clearance decision</p>
+        </div>
+    </div>
+
+    {% if is_simulated %}
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i>
+        <strong>Simulated Transaction:</strong> This record was created without a live Ganache connection.
+        The hash is locally generated. Connect Ganache to record real on-chain transactions.
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <!-- DB Record -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header" style="background-color: #003d82; color: white;">
+                    <h5 class="mb-0"><i class="fas fa-database"></i> Stored Record</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm table-borderless">
+                        <tr>
+                            <th width="40%">Student ID</th>
+                            <td><strong>{{ record.clearance.student.student_id }}</strong></td>
+                        </tr>
+                        <tr>
+                            <th>Student Name</th>
+                            <td>{{ record.clearance.student.user.get_full_name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Department</th>
+                            <td>{{ record.clearance.department.department_name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Decision</th>
+                            <td>
+                                {% if record.transaction_type == 'APPROVAL' %}
+                                    <span class="badge bg-success">{{ record.get_transaction_type_display }}</span>
+                                {% elif record.transaction_type == 'REJECTION' %}
+                                    <span class="badge bg-danger">{{ record.get_transaction_type_display }}</span>
+                                {% else %}
+                                    <span class="badge bg-primary">{{ record.get_transaction_type_display }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Transaction Hash</th>
+                            <td><code class="small" style="word-break:break-all;">{{ record.transaction_hash }}</code></td>
+                        </tr>
+                        <tr>
+                            <th>Block Number</th>
+                            <td>{{ record.block_number|default:"N/A" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Gas Used</th>
+                            <td>{{ record.gas_used|default:"N/A" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Contract Address</th>
+                            <td><code class="small">{{ record.contract_address|default:"N/A" }}</code></td>
+                        </tr>
+                        <tr>
+                            <th>Recorded At</th>
+                            <td>{{ record.timestamp|date:"d M Y, H:i:s" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Remarks</th>
+                            <td>{{ record.clearance.remarks|default:"—" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Approved By</th>
+                            <td>{{ record.clearance.approved_by.get_full_name|default:"—" }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live on-chain data -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header" style="background-color: #1a6b3c; color: white;">
+                    <h5 class="mb-0"><i class="fas fa-link"></i> On-Chain Data</h5>
+                </div>
+                <div class="card-body">
+                    {% if live_details %}
+                        <table class="table table-sm table-borderless">
+                            <tr>
+                                <th width="40%">Hash</th>
+                                <td><code class="small" style="word-break:break-all;">{{ live_details.hash }}</code></td>
+                            </tr>
+                            <tr>
+                                <th>From</th>
+                                <td><code class="small">{{ live_details.from }}</code></td>
+                            </tr>
+                            <tr>
+                                <th>To</th>
+                                <td><code class="small">{{ live_details.to }}</code></td>
+                            </tr>
+                            <tr>
+                                <th>Value</th>
+                                <td>{{ live_details.value }} ETH</td>
+                            </tr>
+                            <tr>
+                                <th>Gas Limit</th>
+                                <td>{{ live_details.gas }}</td>
+                            </tr>
+                            <tr>
+                                <th>Gas Price</th>
+                                <td>{{ live_details.gas_price }} Gwei</td>
+                            </tr>
+                            <tr>
+                                <th>Gas Used</th>
+                                <td>{{ live_details.gas_used }}</td>
+                            </tr>
+                            <tr>
+                                <th>Block Number</th>
+                                <td>{{ live_details.block_number }}</td>
+                            </tr>
+                            <tr>
+                                <th>Nonce</th>
+                                <td>{{ live_details.nonce }}</td>
+                            </tr>
+                            <tr>
+                                <th>Status</th>
+                                <td>
+                                    {% if live_details.status == 'Success' %}
+                                        <span class="badge bg-success">{{ live_details.status }}</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">{{ live_details.status }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </table>
+                    {% elif is_simulated %}
+                        <div class="text-center text-muted py-5">
+                            <i class="fas fa-unlink fa-3x mb-3 d-block"></i>
+                            <p>This is a simulated transaction.<br>No on-chain data available.</p>
+                            <small>Connect Ganache to record real transactions.</small>
+                        </div>
+                    {% else %}
+                        <div class="text-center text-muted py-5">
+                            <i class="fas fa-plug fa-3x mb-3 d-block"></i>
+                            <p>Ganache is not connected.<br>Cannot fetch live on-chain data.</p>
+                            <small>Start Ganache on <code>http://127.0.0.1:8545</code> to enable this.</small>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <a href="{% url 'blockchain_logs' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Blockchain Logs
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}Approve Clearance - University Clearance System{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4 mb-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1><i class="fas fa-check-circle"></i> Review & Approve Clearance</h1>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Student Information -->
+            <div class="card mb-4">
+                <div class="card-header" style="background-color: #003d82; color: white;">
+                    <h5 class="mb-0">Student Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Student ID:</strong> {{ clearance.student.student_id }}</p>
+                            <p><strong>Full Name:</strong> {{ clearance.student.user.get_full_name }}</p>
+                            <p><strong>Email:</strong> {{ clearance.student.user.email }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Program:</strong> {{ clearance.student.get_program_display }}</p>
+                            <p><strong>Level:</strong> {{ clearance.student.get_level_display }}</p>
+                            <p><strong>Phone:</strong> {{ clearance.student.phone_number }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clearance Details -->
+            <div class="card mb-4">
+                <div class="card-header" style="background-color: #003d82; color: white;">
+                    <h5 class="mb-0">Clearance Request Details</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Department:</strong> {{ clearance.department.department_name }}</p>
+                    <p><strong>Requested Date:</strong> {{ clearance.requested_at|date:"d M Y, H:i" }}</p>
+                    <p><strong>Current Status:</strong> 
+                        {% if clearance.status == 'PENDING' %}
+                            <span class="badge bg-warning">PENDING</span>
+                        {% elif clearance.status == 'APPROVED' %}
+                            <span class="badge bg-success">APPROVED</span>
+                        {% else %}
+                            <span class="badge bg-danger">REJECTED</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Approval Form -->
+            <div class="card">
+                <div class="card-header" style="background-color: #003d82; color: white;">
+                    <h5 class="mb-0">Decision & Remarks</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.status.id_for_label }}" class="form-label">
+                                <strong>Decision</strong> <span class="text-danger">*</span>
+                            </label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                                <div class="text-danger small mt-1">{{ form.status.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.remarks.id_for_label }}" class="form-label">
+                                <strong>Remarks</strong>
+                            </label>
+                            {{ form.remarks }}
+                            <small class="text-muted d-block mt-1">
+                                Add any comments or reasons for your decision
+                            </small>
+                            {% if form.remarks.errors %}
+                                <div class="text-danger small mt-1">{{ form.remarks.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Submit Decision
+                            </button>
+                            <a href="{% url 'department_dashboard' %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Sidebar -->
+        <div class="col-md-4">
+            <div class="card mb-3">
+                <div class="card-header" style="background-color: #003d82; color: white;">
+                    <h5 class="mb-0">Important Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info mb-0">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Blockchain Recording:</strong> 
+                        Your decision will be automatically recorded on the blockchain and cannot be altered. Please ensure all information is correct before submitting.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">Checklist</h5>
+                </div>
+                <div class="card-body">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="check1">
+                        <label class="form-check-label" for="check1">
+                            Student details verified
+                        </label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="check2">
+                        <label class="form-check-label" for="check2">
+                            Documents reviewed
+                        </label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="check3">
+                        <label class="form-check-label" for="check3">
+                            All requirements met
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="check4">
+                        <label class="form-check-label" for="check4">
+                            Ready to submit
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
